@@ -1,0 +1,214 @@
+version: '3.8'
+
+services:
+  # Main Application
+  vectrabank-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: vectrabank-api
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_ENVIRONMENT=development
+      - DEBUG=True
+    env_file:
+      - .env
+    volumes:
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./data:/app/data
+    depends_on:
+      - redis
+      - postgres
+      - azurite
+    networks:
+      - vectrabank-network
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: vectrabank-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+      - ./config/redis.conf:/usr/local/etc/redis/redis.conf
+    command: redis-server /usr/local/etc/redis/redis.conf
+    networks:
+      - vectrabank-network
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: vectrabank-postgres
+    environment:
+      POSTGRES_DB: vectrabank
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./config/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - vectrabank-network
+
+  # Azure Storage Emulator
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite
+    container_name: vectrabank-azurite
+    ports:
+      - "10000:10000" # Blob Service
+      - "10001:10001" # Queue Service
+      - "10002:10002" # Table Service
+    volumes:
+      - azurite-data:/data
+    networks:
+      - vectrabank-network
+
+  # RabbitMQ for Message Queue
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: vectrabank-rabbitmq
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Management UI
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - vectrabank-network
+
+  # Elasticsearch for Logging
+  elasticsearch:
+    image: elasticsearch:8.11.1
+    container_name: vectrabank-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    networks:
+      - vectrabank-network
+
+  # Kibana for Log Visualization
+  kibana:
+    image: kibana:8.11.1
+    container_name: vectrabank-kibana
+    ports:
+      - "5601:5601"
+    environment:
+      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+    networks:
+      - vectrabank-network
+
+  # Prometheus for Metrics
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: vectrabank-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=200h'
+      - '--web.enable-lifecycle'
+    networks:
+      - vectrabank-network
+
+  # Grafana for Dashboards
+  grafana:
+    image: grafana/grafana:latest
+    container_name: vectrabank-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./config/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./config/grafana/datasources:/etc/grafana/provisioning/datasources
+    depends_on:
+      - prometheus
+    networks:
+      - vectrabank-network
+
+  # Jaeger for Distributed Tracing
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: vectrabank-jaeger
+    ports:
+      - "16686:16686" # UI
+      - "14268:14268" # Collector
+      - "14250:14250" # GRPC
+    environment:
+      COLLECTOR_OTLP_ENABLED: true
+    networks:
+      - vectrabank-network
+
+  # Worker for Background Tasks
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: vectrabank-worker
+    env_file:
+      - .env
+    volumes:
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./data:/app/data
+    depends_on:
+      - redis
+      - rabbitmq
+      - postgres
+    networks:
+      - vectrabank-network
+    command: celery -A src.worker.celery_app worker --loglevel=info --concurrency=4
+
+  # Beat for Scheduled Tasks
+  beat:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: vectrabank-beat
+    env_file:
+      - .env
+    volumes:
+      - ./src:/app/src
+      - ./config:/app/config
+      - ./data:/app/data
+    depends_on:
+      - redis
+      - rabbitmq
+    networks:
+      - vectrabank-network
+    command: celery -A src.worker.celery_app beat --loglevel=info
+
+networks:
+  vectrabank-network:
+    driver: bridge
+
+volumes:
+  redis-data:
+  postgres-data:
+  azurite-data:
+  rabbitmq-data:
+  elasticsearch-data:
+  prometheus-data:
+  grafana-data:

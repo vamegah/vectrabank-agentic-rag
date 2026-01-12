@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-alert-rules
+  namespace: vectrabank-monitoring
+data:
+  agent-alerts.yml: |
+    groups:
+      - name: vectrabank-agent-alerts
+        rules:
+          # High Error Rate Alert
+          - alert: HighAgentErrorRate
+            expr: rate(vectrabank_agent_errors_total[5m]) > 0.05
+            for: 2m
+            labels:
+              severity: critical
+              component: agent
+            annotations:
+              summary: "High error rate detected in agent operations"
+              description: "Agent error rate is {{ $value }} errors per second"
+          
+          # High Latency Alert
+          - alert: HighAgentLatency
+            expr: histogram_quantile(0.95, rate(vectrabank_agent_response_time_seconds_bucket[5m])) > 5
+            for: 5m
+            labels:
+              severity: warning
+              component: agent
+            annotations:
+              summary: "High latency detected in agent responses"
+              description: "95th percentile response time is {{ $value }} seconds"
+          
+          # Agent Unavailable
+          - alert: AgentDown
+            expr: up{job=~"vectrabank.*"} == 0
+            for: 1m
+            labels:
+              severity: critical
+              component: agent
+            annotations:
+              summary: "Agent is down"
+              description: "Agent {{ $labels.instance }} has been down for more than 1 minute"
+          
+          # High Memory Usage
+          - alert: HighMemoryUsage
+            expr: (container_memory_working_set_bytes{container!="", pod=~"vectrabank.*"} / container_spec_memory_limit_bytes) * 100 > 90
+            for: 5m
+            labels:
+              severity: warning
+              component: agent
+            annotations:
+              summary: "High memory usage"
+              description: "Container {{ $labels.container }} in pod {{ $labels.pod }} is using {{ $value }}% of its memory limit"
+          
+          # High CPU Usage
+          - alert: HighCPUUsage
+            expr: (rate(container_cpu_usage_seconds_total{container!="", pod=~"vectrabank.*"}[5m]) / container_spec_cpu_quota) * 100 > 80
+            for: 5m
+            labels:
+              severity: warning
+              component: agent
+            annotations:
+              summary: "High CPU usage"
+              description: "Container {{ $labels.container }} in pod {{ $labels.pod }} is using {{ $value }}% of its CPU limit"
+          
+          # Queue Backlog Alert
+          - alert: HighQueueBacklog
+            expr: vectrabank_queue_messages_total > 10000
+            for: 2m
+            labels:
+              severity: warning
+              component: queue
+            annotations:
+              summary: "High queue backlog detected"
+              description: "Queue has {{ $value }} messages pending"
+          
+          # RAG Service Failure
+          - alert: RAGServiceFailure
+            expr: rate(vectrabank_rag_failures_total[5m]) > 0.1
+            for: 1m
+            labels:
+              severity: critical
+              component: rag-service
+            annotations:
+              summary: "RAG service experiencing failures"
+              description: "RAG service failure rate is {{ $value }} failures per second"

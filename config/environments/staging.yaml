@@ -1,0 +1,89 @@
+# Staging environment configuration
+# VectraBank Staging Environment Configuration
+
+environment: "staging"
+
+app:
+  debug: false
+  log_level: "INFO"
+  reload: false
+
+agents:
+  max_concurrent_agents: 15
+  agent_timeout_seconds: 45
+
+# Azure Services - Staging
+azure:
+  resource_group: "vectrabank-staging-rg"
+  location: "eastus2"
+  
+  ai_search:
+    index_name: "vectrabank-staging-index"
+  
+  cosmos_db:
+    database_name: "vectrabank_staging"
+  
+  service_bus:
+    queue_name: "agent-tasks-staging"
+  
+  storage:
+    container_name: "banking-docs-staging"
+
+# Database - Staging
+database:
+  type: "postgresql"
+  host: "${DB_HOST}"
+  port: 5432
+  name: "vectrabank_staging"
+  user: "${DB_USER}"
+  password: "${DB_PASSWORD}"
+  ssl_mode: "require"
+  pool_size: 15
+
+# Cache - Staging
+cache:
+  type: "redis"
+  host: "${REDIS_HOST}"
+  port: 6379
+  password: "${REDIS_PASSWORD}"
+  ssl: true
+  default_ttl: 1800  # 30 minutes
+
+# Security - Staging
+security:
+  auth_required: true
+  jwt_secret: "${JWT_SECRET_STAGING}"
+  encryption_key: "${ENCRYPTION_KEY_STAGING}"
+
+# Features - Staging
+features:
+  multi_tenant: true
+  advanced_analytics: true
+  realtime_updates: true
+  voice_support: false
+
+# External Services - Staging
+external_services:
+  core_banking:
+    base_url: "${CORE_BANKING_STAGING_URL}"
+    timeout: 30
+  
+  payment_gateway:
+    base_url: "${PAYMENT_GATEWAY_STAGING_URL}"
+  
+  compliance:
+    base_url: "${COMPLIANCE_STAGING_URL}"
+
+# Performance - Staging
+performance:
+  enable_caching: true
+  cache_ttl: 300
+  enable_compression: true
+  request_timeout: 30
+
+# Monitoring - Staging
+monitoring:
+  traces_enabled: true
+  alerting_enabled: true
+  alert_email: "alerts-staging@vectrabank.com"
+  slack_webhook: "${SLACK_WEBHOOK_STAGING}"

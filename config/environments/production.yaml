@@ -1,0 +1,281 @@
+# Production environment configuration
+# VectraBank Production Environment Configuration
+
+environment: "production"
+
+app:
+  debug: false
+  log_level: "WARNING"
+  reload: false
+
+agents:
+  max_concurrent_agents: 50
+  agent_timeout_seconds: 30
+  retry_policy:
+    max_retries: 3
+    retry_delay: 2.0
+
+# Azure Services - Production
+azure:
+  resource_group: "vectrabank-prod-rg"
+  location: "eastus2"
+  
+  ai_search:
+    index_name: "vectrabank-prod-index"
+    semantic_config: "vectrabank-semantic-config"
+  
+  cosmos_db:
+    database_name: "vectrabank_prod"
+    throughput: 1000
+  
+  service_bus:
+    queue_name: "agent-tasks-prod"
+    topic_name: "agent-events-prod"
+  
+  storage:
+    container_name: "banking-docs-prod"
+  
+  # Application Insights
+  application_insights:
+    connection_string: "${APPINSIGHTS_CONNECTION_STRING}"
+  
+  # Key Vault
+  key_vault:
+    name: "vectrabank-prod-kv"
+    url: "${AZURE_KEY_VAULT_URL}"
+
+# Database - Production
+database:
+  type: "postgresql"
+  host: "${DB_HOST_PROD}"
+  port: 5432
+  name: "vectrabank_prod"
+  user: "${DB_USER_PROD}"
+  password: "${DB_PASSWORD_PROD}"
+  ssl_mode: "verify-full"
+  pool_size: 50
+  max_overflow: 20
+  pool_timeout: 30
+
+# Cache - Production
+cache:
+  type: "redis"
+  host: "${REDIS_HOST_PROD}"
+  port: 6379
+  password: "${REDIS_PASSWORD_PROD}"
+  ssl: true
+  cluster_mode: true
+  default_ttl: 3600  # 1 hour
+  max_connections: 50
+
+# Security - Production
+security:
+  auth_required: true
+  jwt_secret: "${JWT_SECRET_PROD}"
+  encryption_key: "${ENCRYPTION_KEY_PROD}"
+  token_expiry_hours: 12
+  rate_limit_per_user: 50
+  enable_2fa: true
+  
+  # Azure AD B2C
+  azure_ad_b2c:
+    tenant: "${AZURE_AD_B2C_TENANT}"
+    client_id: "${AZURE_AD_B2C_CLIENT_ID}"
+    client_secret: "${AZURE_AD_B2C_CLIENT_SECRET}"
+    policy: "B2C_1_signupsignin"
+
+# Features - Production
+features:
+  multi_tenant: true
+  advanced_analytics: true
+  realtime_updates: true
+  voice_support: true
+  document_upload: true
+  biometric_auth: true
+
+# External Services - Production
+external_services:
+  core_banking:
+    base_url: "${CORE_BANKING_PROD_URL}"
+    timeout: 15
+    retry_count: 3
+    circuit_breaker:
+      failure_threshold: 5
+      recovery_timeout: 60
+  
+  payment_gateway:
+    base_url: "${PAYMENT_GATEWAY_PROD_URL}"
+    timeout: 10
+  
+  compliance:
+    base_url: "${COMPLIANCE_PROD_URL}"
+    timeout: 30
+
+# Performance - Production
+performance:
+  enable_caching: true
+  cache_ttl: 600
+  enable_compression: true
+  request_timeout: 10
+  enable_gzip: true
+  static_files_cache: 3600
+  
+  # CDN
+  cdn:
+    enabled: true
+    domain: "cdn.vectrabank.com"
+  
+  # Load Balancing
+  load_balancer:
+    sticky_sessions: true
+    health_check_path: "/health"
+
+# Monitoring - Production
+# config/environments/production.yaml
+monitoring:
+  logging:
+    level: INFO
+    enable_azure_monitor: true
+    enable_console_output: false
+    log_directory: "/var/log/vectrabank"
+    azure_log_analytics:
+      workspace_id: "${AZURE_LOG_ANALYTICS_WORKSPACE_ID}"
+      shared_key: "${AZURE_LOG_ANALYTICS_SHARED_KEY}"
+      log_type: "VectraBankProduction"
+  
+  metrics:
+    enable_azure_monitor: true
+    collection_interval_seconds: 60
+    retention_days: 30
+    azure_monitor_connection_string: "${AZURE_MONITOR_CONNECTION_STRING}"
+  
+  tracing:
+    enable_distributed_tracing: true
+    enable_azure_application_insights: true
+    sampling_rate: 0.1  # 10% in production
+    enable_console_export: false
+    azure_application_insights_connection_string: "${AZURE_APP_INSIGHTS_CONNECTION_STRING}"
+  
+  alerting:
+    enabled: true
+    default_channels:
+      - email
+      - slack
+      - pagerduty
+    escalation_policies:
+      enabled: true
+      policies:
+        critical_policy:
+          steps:
+            - step: 1
+              channels: ["slack"]
+              escalate_after_minutes: 5
+            - step: 2
+              channels: ["email", "slack"]
+              escalate_after_minutes: 15
+            - step: 3
+              channels: ["pagerduty"]
+              escalate_after_minutes: 30
+  
+  notification_channels:
+    email:
+      enabled: true
+      smtp_server: "smtp.office365.com"
+      smtp_port: 587
+      username: "${EMAIL_USERNAME}"
+      password: "${EMAIL_PASSWORD}"
+      from_address: "alerts@vectrabank.com"
+      to_addresses:
+        - "sre-team@vectrabank.com"
+        - "operations@vectrabank.com"
+    
+    slack:
+      enabled: true
+      webhook_url: "${SLACK_WEBHOOK_URL}"
+      channel: "#alerts-production"
+    
+    pagerduty:
+      enabled: true
+      routing_key: "${PAGERDUTY_ROUTING_KEY}"
+
+alert_rules:
+  production:
+    - rule_id: "prod_critical_cpu"
+      name: "Critical CPU Usage"
+      description: "CPU usage critically high"
+      metric_name: "system.cpu.percent"
+      condition: "greater_than"
+      threshold: 90.0
+      severity: "critical"
+      evaluation_window_minutes: 1
+      cooldown_minutes: 5
+      enabled: true
+      tags: ["production", "system", "critical"]
+      notification_channels: ["slack", "pagerduty"]
+    
+    - rule_id: "prod_high_error_rate"
+      name: "High Error Rate"
+      description: "Application error rate too high"
+      metric_name: "application.error.rate"
+      condition: "greater_than"
+      threshold: 5.0
+      severity: "critical"
+      evaluation_window_minutes: 5
+      cooldown_minutes: 10
+      enabled: true
+      tags: ["production", "application", "errors"]
+      notification_channels: ["email", "slack"]
+    
+    - rule_id: "prod_low_csat"
+      name: "Low Customer Satisfaction"
+      description: "Customer satisfaction below threshold"
+      metric_name: "business.customer_satisfaction.percentage"
+      condition: "less_than"
+      threshold: 70.0
+      severity: "warning"
+      evaluation_window_minutes: 60
+      cooldown_minutes: 60
+      enabled: true
+      tags: ["production", "business", "customer"]
+      notification_channels: ["email"]
+
+# Disaster Recovery
+disaster_recovery:
+  backup_enabled: true
+  backup_frequency: "daily"
+  retention_days: 30
+  geo_replication: true
+  failover_location: "westus2"
+  
+  # Backup Storage
+  backup_storage:
+    account: "${BACKUP_STORAGE_ACCOUNT}"
+    container: "vectrabank-backups"
+
+# Compliance & Regulations
+compliance:
+  # GDPR
+  gdpr:
+    enabled: true
+    data_retention_days: 365
+    right_to_be_forgotten: true
+  
+  # PCI DSS
+  pci_dss:
+    enabled: true
+    mask_card_data: true
+    secure_logging: true
+  
+  # SOX
+  sox:
+    enabled: true
+    audit_log_retention: 7  # years
+  
+  # Regional Compliance
+  regions:
+    - name: "EU"
+      regulations: ["GDPR"]
+    - name: "US"
+      regulations: ["SOX", "GLBA"]
+    - name: "APAC"
+      regulations: ["PDPA", "APPI"]

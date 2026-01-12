@@ -1,0 +1,66 @@
+
+{
+  "new_customer_account": {
+    "input_data": {
+      "customer_name": "Alice Johnson",
+      "email": "alice.johnson@email.com",
+      "phone": "+1-555-123-4567",
+      "address": "123 Main St, Anytown, USA",
+      "date_of_birth": "1990-05-15",
+      "identification_number": "ID123456789"
+    },
+    "uploaded_documents": [
+      {
+        "type": "ID_PROOF",
+        "filename": "passport.pdf",
+        "verified": true
+      },
+      {
+        "type": "ADDRESS_PROOF",
+        "filename": "utility_bill.pdf",
+        "verified": true
+      }
+    ],
+    "mock_documents": [
+      {
+        "id": "doc-onboarding-1",
+        "title": "New Account Setup Guide",
+        "content": "Welcome to VectraBank! Follow these steps to complete your account setup...",
+        "type": "GUIDE"
+      }
+    ],
+    "expected_steps": [
+      "DOCUMENT_VERIFICATION",
+      "CUSTOMER_PROFILE_CREATION",
+      "ACCOUNT_GENERATION",
+      "WELCOME_NOTIFICATION"
+    ]
+  },
+  "joint_account_opening": {
+    "input_data": {
+      "primary_customer": {
+        "name": "Bob Smith",
+        "email": "bob.smith@email.com"
+      },
+      "secondary_customer": {
+        "name": "Carol Smith",
+        "email": "carol.smith@email.com"
+      },
+      "account_type": "JOINT_CHECKING",
+      "authorization_level": "EITHER_TO_SIGN"
+    },
+    "uploaded_documents": [
+      {
+        "type": "JOINT_AGREEMENT",
+        "filename": "joint_agreement.pdf",
+        "verified": true
+      }
+    ],
+    "expected_steps": [
+      "PRIMARY_CUSTOMER_VERIFICATION",
+      "SECONDARY_CUSTOMER_VERIFICATION",
+      "AGREEMENT_VALIDATION",
+      "JOINT_ACCOUNT_CREATION"
+    ]
+  }
+}

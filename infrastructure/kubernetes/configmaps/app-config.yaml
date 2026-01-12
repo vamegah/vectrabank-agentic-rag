@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vectrabank-app-config
+  namespace: vectrabank
+  labels:
+    app: vectrabank-agentic
+    component: configuration
+data:
+  # Agent Configuration
+  AGENT_POOL_SIZE: "10"
+  AGENT_TIMEOUT_SECONDS: "30"
+  MAX_RETRY_ATTEMPTS: "3"
+  
+  # RAG Configuration
+  VECTOR_INDEX_NAME: "banking-documents-index"
+  CHUNK_SIZE: "1000"
+  CHUNK_OVERLAP: "200"
+  SIMILARITY_THRESHOLD: "0.75"
+  
+  # Orchestration Configuration
+  MAX_CONCURRENT_WORKFLOWS: "50"
+  WORKFLOW_TIMEOUT_MINUTES: "15"
+  
+  # Feature Flags
+  ENABLE_FRAUD_DETECTION: "true"
+  ENABLE_MULTI_TENANCY: "true"
+  ENABLE_PERFORMANCE_MONITORING: "true"

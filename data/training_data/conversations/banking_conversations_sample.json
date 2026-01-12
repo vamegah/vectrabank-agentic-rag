@@ -1,0 +1,104 @@
+
+[
+  {
+    "conversation_id": "conv_sample_001",
+    "scenario": "balance_inquiry",
+    "customer_profile": {
+      "age_group": "25-34",
+      "customer_segment": "standard",
+      "primary_product": "checking_account",
+      "tenure_months": 12
+    },
+    "messages": [
+      {
+        "role": "customer",
+        "content": "Hi, I want to check my checking account balance",
+        "intent": "balance_inquiry",
+        "entities": ["checking_account"]
+      },
+      {
+        "role": "agent",
+        "content": "Hello! I can help you check your balance. For security, could you please verify your account number or the last 4 digits of your Social Security Number?",
+        "action": "request_verification"
+      },
+      {
+        "role": "customer",
+        "content": "My account ends with 5678",
+        "entities": ["account_number:xxxx5678"]
+      },
+      {
+        "role": "agent",
+        "content": "Thank you for verifying. Your current checking account balance is $1,234.56. Your available balance is $1,200.00, accounting for pending transactions.",
+        "action": "provide_balance",
+        "data_retrieved": {
+          "current_balance": 1234.56,
+          "available_balance": 1200.00,
+          "currency": "USD"
+        }
+      }
+    ],
+    "metadata": {
+      "duration_seconds": 45,
+      "agent_used": "balance_agent",
+      "customer_satisfaction": 5,
+      "requires_human_escalation": false
+    }
+  },
+  {
+    "conversation_id": "conv_sample_002",
+    "scenario": "fraud_concern",
+    "customer_profile": {
+      "age_group": "45-54",
+      "customer_segment": "premium",
+      "primary_product": "multiple",
+      "tenure_months": 60
+    },
+    "messages": [
+      {
+        "role": "customer",
+        "content": "I see a suspicious charge on my account for $500 at an electronics store I don't recognize",
+        "intent": "fraud_report",
+        "sentiment": "concerned",
+        "entities": ["amount:500", "merchant:electronics_store"]
+      },
+      {
+        "role": "agent",
+        "content": "I understand your concern. Let me help you with this suspicious charge. First, I'll need to verify your identity and then I can investigate the transaction.",
+        "action": "acknowledge_concern",
+        "sentiment": "empathetic"
+      },
+      {
+        "role": "customer", 
+        "content": "Okay, what do you need from me?",
+        "intent": "cooperate"
+      },
+      {
+        "role": "agent",
+        "content": "For verification, could you please provide your full name and the last transaction you do recognize on your account?",
+        "action": "request_verification"
+      },
+      {
+        "role": "customer",
+        "content": "My name is Jane Smith. I made a purchase at GroceryMart yesterday for $85.50",
+        "entities": ["name:Jane Smith", "amount:85.50", "merchant:GroceryMart"]
+      },
+      {
+        "role": "agent",
+        "content": "Thank you, Jane. I've verified your identity. I can see the $500 charge you're concerned about. I'm placing a temporary hold on your card and initiating a fraud investigation. You'll receive a provisional credit within 24 hours while we investigate. Would you like me to send you a new card?",
+        "action": "fraud_response",
+        "data_retrieved": {
+          "fraud_detected": true,
+          "card_hold_placed": true,
+          "provisional_credit_initiated": true
+        }
+      }
+    ],
+    "metadata": {
+      "duration_seconds": 180,
+      "agents_used": ["verification_agent", "fraud_agent"],
+      "customer_satisfaction": 4,
+      "requires_human_escalation": false,
+      "resolution": "fraud_investigation_initiated"
+    }
+  }
+]

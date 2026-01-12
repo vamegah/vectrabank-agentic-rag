@@ -1,0 +1,48 @@
+# Testing Requirements
+-r requirements.txt
+
+# Core Testing
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+pytest-xdist==3.5.0
+pytest-mock==3.12.0
+pytest-html==4.1.1
+pytest-order==1.1.0
+
+# Test Data & Mocking
+factory-boy==3.3.0
+faker==20.0.0
+hypothesis==6.92.2
+freezegun==1.2.2
+responses==0.24.1
+vcrpy==5.0.0
+pytest-freezegun==0.4.2
+pytest-responses==0.5.1
+
+# Load & Performance Testing
+locust==2.20.0
+pytest-benchmark==4.0.0
+pytest-profiling==1.7.0
+
+# Security Testing
+bandit==1.7.6
+safety==2.3.5
+pytest-bandit==0.6.1
+
+# API Testing
+requests-mock==1.11.0
+pytest-requests-mock==2.0.0
+aioresponses==0.7.4
+
+# Coverage & Reporting
+coverage==7.4.0
+pytest-cov==4.1.0
+coveralls==4.0.0
+codecov==2.1.13
+
+# Test Utilities
+testcontainers==3.8.0
+pytest-testcontainers==2.0.0
+pytest-docker==2.0.0
+pytest-dotenv==0.5.2

@@ -1,0 +1,52 @@
+title = "VectraBank Secret Detection"
+
+[[rules]]
+id = "aws-access-token"
+description = "AWS Access Key"
+regex = '''(A3T[A-Z0-9]|AKIA|AGPA|AIDA|AROA|AIPA|ANPA|ANVA|ASIA)[A-Z0-9]{16}'''
+tags = ["key", "AWS"]
+
+[[rules]]
+id = "azure-key"
+description = "Azure Key"
+regex = '''[a-zA-Z0-9+/]{32,}={0,2}'''
+tags = ["key", "Azure"]
+
+[[rules]]
+id = "openai-api-key"
+description = "OpenAI API Key"
+regex = '''sk-[a-zA-Z0-9]{32,}'''
+tags = ["key", "AI"]
+
+[[rules]]
+id = "jwt-token"
+description = "JSON Web Token"
+regex = '''eyJ[a-zA-Z0-9_-]{10,}\.[a-zA-Z0-9_-]{10,}\.[a-zA-Z0-9_-]{10,}'''
+tags = ["key", "JWT"]
+
+[[rules]]
+id = "password-in-url"
+description = "Password in URL"
+regex = '''[a-zA-Z]{3,10}://[^/\\s:@]{3,20}:[^/\\s:@]{3,20}@.{1,100}'''
+tags = ["password", "URL"]
+
+[[rules]]
+id = "banking-credentials"
+description = "Banking-specific credentials"
+regex = '''(client_secret|client_id|api_key|secret_key|private_key|password|passwd|pwd)[\s]*=[\s]*['"][a-zA-Z0-9@#$%^&+=]{8,}['"]'''
+tags = ["key", "banking"]
+
+# Allowlist specific patterns
+[[allowlist]]
+description = "Allow test keys"
+regexes = [
+    '''sk-test-[a-zA-Z0-9]{32}''',
+    '''AKIAIOSFODNN7EXAMPLE''',
+    '''test_password.*'''
+]
+
+[[allowlist]]
+paths = [
+    "tests/",
+    ".github/workflows/"
+]

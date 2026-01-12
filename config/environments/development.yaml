@@ -1,0 +1,164 @@
+# Development environment configuration
+# VectraBank Development Environment Configuration
+# Overrides for development environment
+
+environment: "development"
+
+app:
+  debug: true
+  log_level: "DEBUG"
+  reload: true
+
+agents:
+  max_concurrent_agents: 5
+  agent_timeout_seconds: 60
+  retry_policy:
+    max_retries: 2
+    retry_delay: 0.5
+
+# Azure Services - Development
+azure:
+  subscription_id: "${AZURE_SUBSCRIPTION_ID}"
+  resource_group: "vectrabank-dev-rg"
+  location: "eastus"
+  
+  # Azure AI Services
+  ai_services:
+    endpoint: "${AZURE_AI_SERVICES_ENDPOINT}"
+    key: "${AZURE_AI_SERVICES_KEY}"
+  
+  # Azure AI Search
+  ai_search:
+    endpoint: "${AZURE_AI_SEARCH_ENDPOINT}"
+    key: "${AZURE_AI_SEARCH_KEY}"
+    index_name: "vectrabank-dev-index"
+  
+  # Cosmos DB
+  cosmos_db:
+    endpoint: "${AZURE_COSMOS_ENDPOINT}"
+    key: "${AZURE_COSMOS_KEY}"
+    database_name: "vectrabank_dev"
+    agent_state_container: "agent_states"
+    conversation_container: "conversations"
+  
+  # Service Bus
+  service_bus:
+    connection_string: "${AZURE_SERVICE_BUS_CONNECTION}"
+    queue_name: "agent-tasks-dev"
+  
+  # Storage Account
+  storage:
+    connection_string: "${AZURE_STORAGE_CONNECTION}"
+    container_name: "banking-docs-dev"
+  
+  # OpenAI
+  openai:
+    endpoint: "${AZURE_OPENAI_ENDPOINT}"
+    key: "${AZURE_OPENAI_KEY}"
+    deployments:
+      gpt4: "gpt-4"
+      gpt35: "gpt-35-turbo"
+      embedding: "text-embedding-ada-002"
+
+# Database - Development
+database:
+  type: "sqlite"
+  path: "./data/vectrabank_dev.db"
+  echo: true
+
+# Cache - Development
+cache:
+  type: "memory"
+  default_ttl: 600  # 10 minutes
+  max_size: 1000
+
+# Monitoring - Development
+monitoring:
+  enabled: true
+  traces_enabled: false
+  logs_level: "DEBUG"
+  metrics_port: 9091
+
+# Security - Development
+security:
+  auth_required: false  # Disable auth for local development
+  jwt_secret: "dev-secret-key-change-in-production"
+  encryption_key: "dev-encryption-key-32-bytes-long!"
+
+# Feature Flags - Development
+features:
+  multi_tenant: false
+  advanced_analytics: false
+  realtime_updates: true
+  voice_support: false
+  document_upload: true
+
+# External Services - Development
+external_services:
+  # Banking APIs
+  core_banking:
+    base_url: "http://localhost:8081"
+    timeout: 30
+    retry_count: 2
+  
+  # Payment Gateway
+  payment_gateway:
+    base_url: "http://localhost:8082"
+    timeout: 30
+  
+  # Compliance Service
+  compliance:
+    base_url: "http://localhost:8083"
+    timeout: 60
+
+# Testing Configuration
+testing:
+  mock_services: true
+  test_data_path: "./data/test_data"
+  enable_fixtures: true
+
+# config/environments/development.yaml
+monitoring:
+  logging:
+    level: DEBUG
+    enable_azure_monitor: false
+    enable_console_output: true
+    log_directory: "logs/development"
+  
+  metrics:
+    enable_azure_monitor: false
+    collection_interval_seconds: 30
+    retention_days: 7
+  
+  tracing:
+    enable_distributed_tracing: true
+    enable_azure_application_insights: false
+    sampling_rate: 1.0  # 100% in development
+    enable_console_export: true
+  
+  alerting:
+    enabled: true
+    default_channels:
+      - email
+      - console
+    escalation_policies:
+      enabled: false
+  
+  azure:
+    application_insights_connection_string: ""
+    log_analytics_workspace_id: ""
+    log_analytics_shared_key: ""
+
+alert_rules:
+  development:
+    - rule_id: "dev_high_cpu"
+      name: "High CPU Usage (Dev)"
+      description: "CPU usage warning for development"
+      metric_name: "system.cpu.percent"
+      condition: "greater_than"
+      threshold: 90.0
+      severity: "warning"
+      evaluation_window_minutes: 2
+      cooldown_minutes: 10
+      enabled: true
+      tags: ["development", "system"]

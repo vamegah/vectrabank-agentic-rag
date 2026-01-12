@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vectrabank-rag-service
+  namespace: vectrabank
+  labels:
+    app: vectrabank-agentic
+    component: rag-service
+    tier: data-processing
+spec:
+  replicas: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: vectrabank-agentic
+      component: rag-service
+  template:
+    metadata:
+      labels:
+        app: vectrabank-agentic
+        component: rag-service
+        version: v1.0.0
+    spec:
+      serviceAccountName: vectrabank-rag-sa
+      containers:
+      - name: rag-service
+        image: vectrabank.azurecr.io/vectrabank-rag-service:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8082
+          name: http
+        - containerPort: 9091
+          name: metrics
+        env:
+        - name: AZURE_AI_SEARCH_KEY
+          valueFrom:
+            secretKeyRef:
+              name: vectrabank-azure-secrets
+              key: AZURE_AI_SEARCH_KEY
+        - name: VECTOR_INDEX_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: vectrabank-app-config
+              key: VECTOR_INDEX_NAME
+        envFrom:
+        - configMapRef:
+            name: vectrabank-app-config
+        - configMapRef:
+            name: vectrabank-azure-config
+        resources:
+          requests:
+            memory: "4Gi"
+            cpu: "2000m"
+            ephemeral-storage: "10Gi"
+          limits:
+            memory: "8Gi"
+            cpu: "4000m"
+            ephemeral-storage: "20Gi"
+        volumeMounts:
+        - name: vector-cache
+          mountPath: /cache/vectors
+        - name: document-store
+          mountPath: /data/documents
+          readOnly: true
+        - name: config-volume
+          mountPath: /app/config
+      volumes:
+      - name: vector-cache
+        emptyDir:
+          sizeLimit: 20Gi
+      - name: document-store
+        persistentVolumeClaim:
+          claimName: document-store-pvc
+      - name: config-volume
+        configMap:
+          name: vectrabank-app-config
+      nodeSelector:
+        agentpool: gpu-pool
+      tolerations:
+      - key: "nvidia.com/gpu"
+        operator: "Exists"
+        effect: "NoSchedule"

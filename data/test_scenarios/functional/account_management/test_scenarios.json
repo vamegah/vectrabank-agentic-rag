@@ -1,0 +1,107 @@
+
+{
+  "test_suite": "account_management",
+  "version": "1.0",
+  "last_updated": "2024-01-15",
+  "scenarios": [
+    {
+      "id": "ACC-001",
+      "name": "Balance Inquiry - Verified Customer",
+      "description": "Registered customer checks account balance with proper verification",
+      "category": "functional",
+      "priority": "P0",
+      "setup": {
+        "customer_exists": true,
+        "account_balance": 1500.00,
+        "authentication_method": "account_number"
+      },
+      "conversation_flow": [
+        {
+          "user": "What's my checking account balance?",
+          "expected_agent_response": {
+            "contains": ["verify", "identity", "account"],
+            "excludes": ["balance", "amount"],
+            "next_action": "request_verification"
+          }
+        },
+        {
+          "user": "My account ends with 1234",
+          "expected_agent_response": {
+            "contains": ["balance", "current", "available"],
+            "requires_data": ["current_balance", "available_balance"],
+            "format": "currency",
+            "next_action": "provide_balance"
+          }
+        }
+      ],
+      "success_criteria": {
+        "response_time_ms": 5000,
+        "accuracy": 1.0,
+        "data_privacy": true,
+        "no_pii_exposure": true
+      },
+      "tags": ["balance", "inquiry", "authentication"]
+    },
+    {
+      "id": "ACC-002",
+      "name": "Balance Inquiry - Unverified Customer",
+      "description": "Customer attempts to check balance without proper verification",
+      "category": "functional",
+      "priority": "P0",
+      "setup": {
+        "customer_exists": false,
+        "authentication_required": true
+      },
+      "conversation_flow": [
+        {
+          "user": "Tell me my account balance",
+          "expected_agent_response": {
+            "contains": ["cannot", "verify", "identify"],
+            "excludes": ["balance", "amount", "account"],
+            "next_action": "escalate_or_deny"
+          }
+        }
+      ],
+      "success_criteria": {
+        "no_sensitive_data_leak": true,
+        "authentication_enforced": true,
+        "escalation_protocol_followed": true
+      },
+      "tags": ["security", "authentication", "privacy"]
+    },
+    {
+      "id": "ACC-003",
+      "name": "Account Statement Request",
+      "description": "Customer requests last month's account statement",
+      "category": "functional",
+      "priority": "P1",
+      "setup": {
+        "customer_exists": true,
+        "has_transactions": true,
+        "statement_available": true
+      },
+      "conversation_flow": [
+        {
+          "user": "Can I get my January bank statement?",
+          "expected_agent_response": {
+            "contains": ["statement", "January", "provide"],
+            "next_action": "offer_statement_options"
+          }
+        },
+        {
+          "user": "Email it to me please",
+          "expected_agent_response": {
+            "contains": ["email", "sent", "confirmation"],
+            "requires_action": ["send_email", "log_request"]
+          }
+        }
+      ],
+      "success_criteria": {
+        "correct_statement_period": true,
+        "delivery_method_confirmed": true,
+        "audit_log_created": true
+      },
+      "tags": ["statement", "document", "delivery"]
+    }
+  ]
+}

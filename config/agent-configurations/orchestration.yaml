@@ -1,0 +1,218 @@
+# Orchestration agent configuration
+# Orchestration Agent Configuration
+# Configuration for agent orchestration and coordination
+
+version: "1.0.0"
+agent_type: "orchestration"
+
+# Orchestrator Agent Settings
+orchestrator:
+  name: "Coordinator"
+  description: "Main orchestrator that coordinates all agents"
+  max_concurrent_tasks: 20
+  task_timeout_seconds: 120
+  enable_fallback: true
+  
+  # Decision Making
+  decision_engine:
+    type: "rule_based"
+    confidence_threshold: 0.8
+    fallback_agent: "human_escalation"
+  
+  # Load Balancing
+  load_balancing:
+    strategy: "round_robin"
+    health_check_interval: 30
+    unhealthy_threshold: 3
+  
+  # Circuit Breaker
+  circuit_breaker:
+    enabled: true
+    failure_threshold: 5
+    recovery_timeout: 60
+    half_open_max_calls: 3
+
+# Router Agent Configuration
+router:
+  name: "TrafficDirector"
+  description: "Routes queries to appropriate agents"
+  routing_strategy: "semantic"
+  
+  # Routing Rules
+  routing_rules:
+    - pattern: "account.*balance|transaction.*history"
+      target_agent: "account_agent"
+      priority: 1
+    
+    - pattern: "loan.*apply|mortgage.*interest"
+      target_agent: "loan_agent"
+      priority: 1
+    
+    - pattern: "fraud.*report|suspicious.*activity"
+      target_agent: "fraud_agent"
+      priority: 10  # High priority for fraud
+    
+    - pattern: "complaint.*issue.*dissatisfied"
+      target_agent: "support_agent"
+      priority: 5
+    
+    - pattern: "investment.*advice|portfolio.*manage"
+      target_agent: "investment_agent"
+      priority: 2
+  
+  # Fallback Routing
+  fallback_routing:
+    default_agent: "general_assistant"
+    enable_llm_fallback: true
+    fallback_llm: "gpt-4"
+
+# Workflow Engine Configuration
+workflow_engine:
+  name: "WorkflowManager"
+  max_workflow_depth: 5
+  parallel_execution: true
+  max_parallel_agents: 3
+  
+  # Workflow Patterns
+  patterns:
+    sequential:
+      enabled: true
+      max_steps: 10
+    
+    parallel:
+      enabled: true
+      max_branches: 5
+    
+    fan_out_fan_in:
+      enabled: true
+      max_fan_out: 10
+    
+    saga:
+      enabled: true
+      compensation_enabled: true
+  
+  # State Management
+  state_persistence:
+    enabled: true
+    storage_backend: "cosmos_db"
+    ttl_days: 30
+  
+  # Error Handling
+  error_handling:
+    retry_policy: "exponential_backoff"
+    max_retries: 3
+    retry_delay: [1, 2, 4]
+    fallback_actions:
+      - "log_error"
+      - "notify_admin"
+      - "escalate_human"
+
+# Coordinator Agent Configuration
+coordinator:
+  name: "MasterCoordinator"
+  coordination_strategy: "centralized"
+  
+  # Agent Registry
+  agent_registry:
+    update_frequency: 60  # seconds
+    health_check: true
+    auto_deregister: true
+  
+  # Communication Patterns
+  communication:
+    broadcast_enabled: true
+    direct_messaging: true
+    publish_subscribe: true
+    
+    # Message Queue
+    message_queue:
+      type: "service_bus"
+      queue_name: "agent-coordination"
+      dead_letter_queue: true
+  
+  # Consensus Mechanism (for multi-agent decisions)
+  consensus:
+    enabled: true
+    algorithm: "weighted_majority"
+    timeout_seconds: 30
+    min_agreement: 0.7
+
+# Performance Optimization
+performance:
+  caching:
+    enabled: true
+    cache_ttl: 300
+    cache_strategy: "lru"
+  
+  precomputation:
+    enabled: true
+    precompute_frequency: "daily"
+  
+  lazy_loading:
+    enabled: true
+    load_threshold: 0.6
+
+# Monitoring & Observability
+monitoring:
+  metrics_collection:
+    enabled: true
+    interval_seconds: 15
+    
+    # Key Metrics
+    metrics:
+      - "agent_response_time"
+      - "orchestration_latency"
+      - "routing_accuracy"
+      - "workflow_success_rate"
+      - "queue_depth"
+  
+  tracing:
+    enabled: true
+    sampling_rate: 0.1
+    
+  alerts:
+    enabled: true
+    conditions:
+      - metric: "orchestration_latency"
+        operator: ">"
+        threshold: 5000  # ms
+        severity: "warning"
+      
+      - metric: "workflow_success_rate"
+        operator: "<"
+        threshold: 0.95
+        severity: "critical"
+
+# Security Settings
+security:
+  agent_authentication: true
+  message_encryption: true
+  audit_logging: true
+  
+  # Access Control
+  access_control:
+    enabled: true
+    roles:
+      - "orchestrator_admin"
+      - "workflow_manager"
+      - "monitor_viewer"
+  
+  # Rate Limiting
+  rate_limits:
+    max_requests_per_minute: 1000
+    burst_limit: 50
+
+# Deployment Configuration
+deployment:
+  scaling:
+    min_instances: 2
+    max_instances: 10
+    scale_up_threshold: 70  # CPU percentage
+    scale_down_threshold: 30
+  
+  availability_zones:
+    count: 3
+  
+  # Blue-Green Deployment
+  deployment_strategy: "blue_green"
+  traffic_split: 5  # percentage for new version

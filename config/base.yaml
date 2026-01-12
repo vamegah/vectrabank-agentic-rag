@@ -1,0 +1,88 @@
+# VectraBank Base Configuration
+# This file contains default configuration values
+# Environment-specific overrides are in development/staging/production.yaml
+
+version: "1.0.0"
+project: "VectraBank Agentic RAG System"
+
+# Application Settings
+app:
+  name: "VectraBank AI"
+  description: "Multi-Agent RAG System for Banking Customer Service"
+  version: "1.0.0"
+  debug: false
+  log_level: "INFO"
+  timezone: "UTC"
+
+# Agent System Settings
+agents:
+  max_concurrent_agents: 10
+  agent_timeout_seconds: 30
+  retry_policy:
+    max_retries: 3
+    retry_delay: 1.0
+    exponential_backoff: true
+  health_check_interval: 30
+
+# RAG Configuration
+rag:
+  embedding_model: "text-embedding-ada-002"
+  embedding_dimension: 1536
+  chunk_size: 1000
+  chunk_overlap: 200
+  top_k: 5
+  similarity_threshold: 0.7
+  rerank_enabled: true
+  cache_embeddings: true
+
+# Semantic Kernel Settings
+semantic_kernel:
+  max_tokens: 4000
+  temperature: 0.1
+  top_p: 0.95
+  frequency_penalty: 0.0
+  presence_penalty: 0.0
+
+# API Settings
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  cors_origins:
+    - "http://localhost:3000"
+  rate_limit:
+    enabled: true
+    requests_per_minute: 60
+  swagger_enabled: true
+  docs_enabled: true
+
+# Monitoring
+monitoring:
+  enabled: true
+  metrics_port: 9090
+  traces_enabled: true
+  logs_level: "INFO"
+  alerting_enabled: false
+
+# Security Defaults
+security:
+  auth_required: true
+  api_key_header: "X-API-Key"
+  jwt_secret: "${JWT_SECRET}"
+  token_expiry_hours: 24
+  rate_limit_per_user: 100
+  encryption_key: "${ENCRYPTION_KEY}"
+
+# Database Defaults
+database:
+  connection_pool_size: 10
+  connection_timeout: 30
+  max_connections: 20
+  min_connections: 5
+
+# Cache Defaults
+cache:
+  default_ttl: 3600  # 1 hour
+  max_size: 10000
+  enabled: true
+  type: "redis"  # redis or memory

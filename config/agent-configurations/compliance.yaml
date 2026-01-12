@@ -1,0 +1,380 @@
+# Compliance agent configuration
+# Compliance Agent Configuration
+# Configuration for compliance, fraud detection, and security agents
+
+version: "1.0.0"
+agent_type: "compliance"
+
+# Fraud Detection Agent
+fraud_detection:
+  name: "FraudDetector"
+  description: "Detects and prevents fraudulent activities"
+  
+  # Detection Methods
+  detection_methods:
+    rule_based:
+      enabled: true
+      rules_file: "./config/rules/fraud_rules.json"
+    
+    machine_learning:
+      enabled: true
+      model_path: "./models/fraud_detection_model.pkl"
+      confidence_threshold: 0.85
+    
+    anomaly_detection:
+      enabled: true
+      algorithms: ["isolation_forest", "autoencoder"]
+      sensitivity: 0.95
+  
+  # Transaction Monitoring
+  transaction_monitoring:
+    real_time: true
+    batch_processing: true
+    batch_size: 1000
+    processing_window: "hourly"
+    
+    # Alert Criteria
+    alert_criteria:
+      - type: "amount_threshold"
+        threshold: 10000
+        currency: "USD"
+      
+      - type: "velocity_check"
+        max_transactions_per_hour: 10
+      
+      - type: "geographic_anomaly"
+        allowed_countries: ["US", "CA", "UK", "AU"]
+      
+      - type: "time_anomaly"
+        unusual_hours: [0, 1, 2, 3, 4, 5]  # Midnight to 5 AM
+  
+  # Response Actions
+  response_actions:
+    automatic:
+      - "flag_transaction"
+      - "require_2fa"
+      - "notify_customer"
+      - "temporary_hold"
+    
+    manual:
+      - "review_by_analyst"
+      - "escalate_to_manager"
+      - "file_sar"  # Suspicious Activity Report
+    
+    # Escalation Matrix
+    escalation:
+      level_1:
+        threshold: 0.7
+        action: "auto_flag"
+      
+      level_2:
+        threshold: 0.85
+        action: "manual_review"
+      
+      level_3:
+        threshold: 0.95
+        action: "immediate_block"
+
+# KYC (Know Your Customer) Agent
+kyc_agent:
+  name: "KYCVerifier"
+  description: "Handles customer identity verification"
+  
+  # Verification Methods
+  verification:
+    document_verification:
+      enabled: true
+      supported_documents:
+        - "passport"
+        - "drivers_license"
+        - "national_id"
+        - "utility_bill"
+      
+      # OCR Settings
+      ocr:
+        enabled: true
+        confidence_threshold: 0.9
+        manual_fallback: true
+    
+    biometric_verification:
+      enabled: false
+      methods:
+        - "face_recognition"
+        - "voice_recognition"
+        - "fingerprint"
+      
+      # Privacy
+      privacy:
+        store_biometric: false
+        hash_only: true
+    
+    database_checks:
+      enabled: true
+      sources:
+        - "sanctions_list"
+        - "pep_database"  # Politically Exposed Persons
+        - "adverse_media"
+        - "credit_bureaus"
+  
+  # Risk Scoring
+  risk_scoring:
+    enabled: true
+    factors:
+      - "country_risk"
+      - "pep_status"
+      - "adverse_media"
+      - "transaction_pattern"
+      - "industry_risk"
+    
+    # Risk Levels
+    risk_levels:
+      low:
+        threshold: 0.3
+        monitoring: "standard"
+      
+      medium:
+        threshold: 0.6
+        monitoring: "enhanced"
+      
+      high:
+        threshold: 0.8
+        monitoring: "continuous"
+        manual_review: true
+  
+  # Compliance Requirements
+  compliance:
+    aml: true  # Anti-Money Laundering
+    cft: true  # Counter-Financing of Terrorism
+    ofac: true # Office of Foreign Assets Control
+    
+    # Record Keeping
+    retention_period: 5  # years
+    audit_trail: true
+
+# Audit Agent Configuration
+audit_agent:
+  name: "Auditor"
+  description: "Performs compliance audits and generates reports"
+  
+  # Audit Types
+  audit_types:
+    transaction_audit:
+      frequency: "daily"
+      scope: "all_transactions"
+      sample_rate: 0.01
+    
+    agent_audit:
+      frequency: "weekly"
+      scope: "all_agents"
+      check_compliance: true
+    
+    data_audit:
+      frequency: "monthly"
+      scope: "data_integrity"
+      verify_backups: true
+  
+  # Reporting
+  reporting:
+    formats: ["pdf", "csv", "json"]
+    delivery_methods: ["email", "dashboard", "api"]
+    
+    # Recipients
+    recipients:
+      - role: "compliance_officer"
+        frequency: "daily"
+      
+      - role: "risk_manager"
+        frequency: "weekly"
+      
+      - role: "regulator"
+        frequency: "quarterly"
+    
+    # Regulatory Reports
+    regulatory_reports:
+      - name: "SAR"  # Suspicious Activity Report
+        frequency: "as_needed"
+        deadline_hours: 30
+      
+      - name: "CTR"  # Currency Transaction Report
+        frequency: "daily"
+        threshold: 10000
+      
+      - name: "AML_Report"
+        frequency: "quarterly"
+  
+  # Evidence Collection
+  evidence:
+    collect_logs: true
+    collect_screenshots: false
+    preserve_chain_of_custody: true
+    digital_signatures: true
+
+# Regulatory Compliance Agent
+regulatory_agent:
+  name: "RegulatoryCompliance"
+  description: "Ensures compliance with banking regulations"
+  
+  # Regulations Monitor
+  regulations:
+    # US Regulations
+    us:
+      - name: "Bank Secrecy Act"
+        enabled: true
+        requirements: ["record_keeping", "reporting"]
+      
+      - name: "USA PATRIOT Act"
+        enabled: true
+        requirements: ["customer_identification", "due_diligence"]
+      
+      - name: "Dodd-Frank Act"
+        enabled: true
+        requirements: ["consumer_protection", "risk_management"]
+    
+    # EU Regulations
+    eu:
+      - name: "GDPR"
+        enabled: true
+        requirements: ["data_protection", "privacy_by_design"]
+      
+      - name: "PSD2"
+        enabled: true
+        requirements: ["open_banking", "strong_auth"]
+    
+    # International
+    international:
+      - name: "FATCA"
+        enabled: true
+        requirements: ["us_tax_reporting"]
+      
+      - name: "CRS"
+        enabled: true
+        requirements: ["automatic_exchange"]
+  
+  # Compliance Checks
+  compliance_checks:
+    automated:
+      frequency: "real_time"
+      checks:
+        - "transaction_monitoring"
+        - "sanctions_screening"
+        - "pep_screening"
+    
+    scheduled:
+      frequency: "daily"
+      checks:
+        - "report_generation"
+        - "data_quality"
+        - "policy_compliance"
+    
+    ad_hoc:
+      enabled: true
+      triggers:
+        - "regulatory_change"
+        - "incident_response"
+        - "internal_audit"
+  
+  # Change Management
+  change_management:
+    track_regulatory_changes: true
+    sources:
+      - "regulatory_feeds"
+      - "government_websites"
+      - "compliance_alerts"
+    
+    impact_assessment: true
+    implementation_deadline: 90  # days
+
+# Data Protection Agent
+data_protection:
+  name: "DataGuardian"
+  description: "Protects sensitive customer data"
+  
+  # PII Detection
+  pii_detection:
+    enabled: true
+    types:
+      - "credit_card"
+      - "ssn"
+      - "email"
+      - "phone"
+      - "address"
+      - "dob"
+    
+    # Detection Methods
+    methods:
+      regex: true
+      machine_learning: true
+      named_entity_recognition: true
+    
+    # Masking Strategy
+    masking:
+      enabled: true
+      method: "partial"
+      visible_chars: 4
+      mask_char: "*"
+  
+  # Encryption
+  encryption:
+    at_rest:
+      enabled: true
+      algorithm: "AES-256-GCM"
+    
+    in_transit:
+      enabled: true
+      protocol: "TLS_1.3"
+    
+    key_management:
+      type: "azure_key_vault"
+      rotation_frequency: 90  # days
+  
+  # Data Lifecycle
+  data_lifecycle:
+    retention_policy:
+      transaction_data: 7  # years
+      customer_data: 10   # years
+      chat_logs: 2        # years
+    
+    deletion_policy:
+      automated_deletion: true
+      secure_deletion: true
+      deletion_certificate: true
+
+# Alerting and Notification
+alerting:
+  channels:
+    email:
+      enabled: true
+      recipients: ["compliance@vectrabank.com"]
+    
+    slack:
+      enabled: true
+      channels: ["#fraud-alerts", "#compliance"]
+    
+    sms:
+      enabled: true
+      recipients: ["+1234567890"]
+    
+    dashboard:
+      enabled: true
+      real_time: true
+  
+  # Severity Levels
+  severity:
+    critical:
+      color: "red"
+      notify_immediately: true
+      escalate_to: ["cto", "ceo"]
+    
+    high:
+      color: "orange"
+      notify_within: "15 minutes"
+      escalate_to: ["compliance_head"]
+    
+    medium:
+      color: "yellow"
+      notify_within: "1 hour"
+      escalate_to: ["team_lead"]
+    
+    low:
+      color: "blue"
+      daily_digest: true

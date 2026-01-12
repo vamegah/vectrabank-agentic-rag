@@ -1,0 +1,65 @@
+# tests/test_config.yaml
+# Test configuration for VectraBank
+
+test_suites:
+  unit:
+    timeout: 30
+    min_coverage: 80
+    exclude_patterns:
+      - "*_slow.py"
+      - "performance/*"
+  
+  integration:
+    timeout: 120
+    requires:
+      - azure_services
+      - database
+    environment: "test"
+  
+  e2e:
+    timeout: 300
+    requires:
+      - full_deployment
+    environment: "staging"
+  
+  performance:
+    timeout: 600
+    concurrency: 10
+    iterations: 1000
+  
+  security:
+    timeout: 60
+    checks:
+      - pii_detection
+      - encryption
+      - access_control
+
+environments:
+  test:
+    azure_openai_endpoint: "https://test.openai.azure.com/"
+    azure_search_endpoint: "https://test.search.windows.net"
+    cosmosdb_endpoint: "https://test.documents.azure.com:443/"
+  
+  staging:
+    azure_openai_endpoint: "https://staging.openai.azure.com/"
+    azure_search_endpoint: "https://staging.search.windows.net"
+    cosmosdb_endpoint: "https://staging.documents.azure.com:443/"
+
+reporting:
+  formats:
+    - junit
+    - html
+    - json
+  output_dir: "./test_reports"
+  archive: true
+
+coverage:
+  threshold: 85
+  exclude:
+    - "*/tests/*"
+    - "*/migrations/*"
+    - "*/__pycache__/*"
+  report_types:
+    - term
+    - html
+    - xml

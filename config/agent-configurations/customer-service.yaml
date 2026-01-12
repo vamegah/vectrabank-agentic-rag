@@ -1,0 +1,276 @@
+# Customer service agent configuration
+# Customer Service Agent Configuration
+# Configuration for customer-facing agents
+
+version: "1.0.0"
+agent_type: "customer_service"
+
+# Query Handler Agent
+query_handler:
+  name: "CustomerQueryHandler"
+  description: "Handles general customer queries"
+  capabilities:
+    - "account_inquiries"
+    - "transaction_queries"
+    - "balance_checks"
+    - "service_requests"
+  
+  # Response Configuration
+  response:
+    max_length: 500
+    include_sources: true
+    show_confidence: true
+    format: "natural_language"
+  
+  # Context Management
+  context:
+    max_history: 10
+    include_customer_profile: true
+    session_timeout: 900  # 15 minutes
+  
+  # Personalization
+  personalization:
+    enabled: true
+    use_customer_name: true
+    remember_preferences: true
+    adaptive_responses: true
+
+# Account Agent Configuration
+account_agent:
+  name: "AccountSpecialist"
+  description: "Handles account-specific operations"
+  supported_account_types:
+    - "checking"
+    - "savings"
+    - "credit_card"
+    - "loan"
+    - "investment"
+  
+  # Operations
+  operations:
+    balance_inquiry:
+      enabled: true
+      real_time: true
+      cache_ttl: 60
+    
+    transaction_history:
+      enabled: true
+      max_days: 90
+      export_formats: ["csv", "pdf"]
+    
+    account_statement:
+      enabled: true
+      generation_async: true
+      retention_days: 365
+    
+    fund_transfer:
+      enabled: true
+      max_amount: 10000
+      requires_2fa: true
+    
+    account_management:
+      enabled: true
+      allowed_changes:
+        - "address_update"
+        - "phone_update"
+        - "email_update"
+        - "beneficiary_management"
+  
+  # Security
+  security:
+    authentication_required: true
+    transaction_verification: true
+    audit_all_operations: true
+
+# Support Agent Configuration
+support_agent:
+  name: "CustomerSupport"
+  description: "Handles customer complaints and support tickets"
+  
+  # Ticket Management
+  ticket_system:
+    enabled: true
+    auto_categorize: true
+    priority_levels: ["low", "medium", "high", "critical"]
+    
+    # Categories
+    categories:
+      - "technical_issue"
+      - "billing_dispute"
+      - "service_complaint"
+      - "product_feedback"
+      - "general_inquiry"
+  
+  # Escalation Rules
+  escalation:
+    enabled: true
+    rules:
+      - condition: "priority == 'critical'"
+        target: "senior_support"
+        timeout: 15  # minutes
+      
+      - condition: "customer_tier == 'premium'"
+        target: "priority_support"
+        timeout: 30
+      
+      - condition: "issue_complexity > 0.8"
+        target: "specialist"
+        timeout: 60
+  
+  # Resolution
+  resolution:
+    suggested_solutions: true
+    knowledge_base_integration: true
+    follow_up_required: true
+    satisfaction_survey: true
+
+# General Assistant Configuration
+general_assistant:
+  name: "BankingAssistant"
+  description: "General banking assistant for common queries"
+  
+  # Knowledge Base
+  knowledge_base:
+    sources:
+      - "banking_faq"
+      - "product_catalog"
+      - "policy_documents"
+      - "how_to_guides"
+    
+    update_frequency: "daily"
+    confidence_threshold: 0.7
+  
+  # Conversation Flow
+  conversation:
+    max_turns: 20
+    context_window: 10
+    sentiment_analysis: true
+    emotion_detection: true
+  
+  # Proactive Assistance
+  proactive:
+    enabled: true
+    triggers:
+      - "account_balance_low"
+      - "unusual_activity"
+      - "payment_due"
+      - "product_recommendation"
+
+# Multi-Language Support
+multilingual:
+  enabled: true
+  default_language: "en"
+  supported_languages:
+    - code: "en"
+      name: "English"
+      enabled: true
+    
+    - code: "es"
+      name: "Spanish"
+      enabled: true
+    
+    - code: "fr"
+      name: "French"
+      enabled: true
+    
+    - code: "de"
+      name: "German"
+      enabled: false
+    
+    - code: "zh"
+      name: "Chinese"
+      enabled: false
+  
+  # Translation
+  translation:
+    auto_translate: true
+    preserve_context: true
+    fallback_to_english: true
+
+# Customer Experience Metrics
+customer_experience:
+  metrics:
+    - "response_time"
+    - "resolution_rate"
+    - "customer_satisfaction"
+    - "first_contact_resolution"
+  
+  targets:
+    response_time_avg: 30  # seconds
+    resolution_rate_target: 0.85
+    csat_target: 4.5  # out of 5
+  
+  # Feedback Collection
+  feedback:
+    enabled: true
+    collection_points:
+      - "conversation_end"
+      - "issue_resolution"
+      - "weekly_survey"
+    
+    nps_enabled: true
+    sentiment_analysis: true
+
+# Integration Points
+integrations:
+  # Core Banking System
+  core_banking:
+    endpoint: "${CORE_BANKING_ENDPOINT}"
+    timeout: 30
+    retry_count: 3
+    
+    # Operations
+    operations:
+      get_balance: true
+      get_transactions: true
+      transfer_funds: true
+      update_profile: true
+  
+  # CRM System
+  crm:
+    endpoint: "${CRM_ENDPOINT}"
+    sync_customer_data: true
+    update_interaction_history: true
+  
+  # Notification Service
+  notifications:
+    channels:
+      - "email"
+      - "sms"
+      - "push"
+      - "in_app"
+    
+    templates:
+      balance_alert: true
+      transaction_confirmation: true
+      support_update: true
+
+# Compliance & Regulations
+compliance:
+  # Record Keeping
+  record_keeping:
+    conversation_logs: true
+    retention_period: 7  # years
+    encryption_at_rest: true
+  
+  # Consent Management
+  consent:
+    explicit_consent: true
+    consent_categories:
+      - "data_collection"
+      - "marketing"
+      - "third_party_sharing"
+    
+    revocation_enabled: true
+  
+  # Regulatory Compliance
+  regulations:
+    gdpr:
+      enabled: true
+      right_to_be_forgotten: true
+      data_portability: true
+    
+    pci_dss:
+      enabled: true
+      mask_card_data: true
+      secure_storage: true

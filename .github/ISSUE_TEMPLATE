@@ -1,0 +1,108 @@
+cat > .github/ISSUE_TEMPLATE/bug_report.md << 'EOF'
+---
+name: Bug Report
+about: Create a report to help us improve
+title: '[BUG]: '
+labels: ['bug', 'triage']
+assignees: ''
+---
+
+## Bug Description
+A clear and concise description of what the bug is.
+
+## To Reproduce
+Steps to reproduce the behavior:
+1. Go to '...'
+2. Click on '....'
+3. Scroll down to '....'
+4. See error
+
+## Expected Behavior
+A clear and concise description of what you expected to happen.
+
+## Actual Behavior
+Describe what actually happened.
+
+## Screenshots/Logs
+If applicable, add screenshots or log output to help explain your problem.
+Environment
+Version: [e.g., v1.0.0]
+
+Commit Hash: [e.g., abc123]
+
+Deployment: [Production/Staging/Development]
+
+Browser/Platform: [e.g., Chrome 120, Ubuntu 22.04]
+
+Python Version: [e.g., 3.11]
+
+Azure Services: [List affected Azure services]
+
+Additional Context
+Add any other context about the problem here.
+
+Severity
+Critical: System down, data loss, security vulnerability
+
+High: Major feature broken, performance degradation
+
+Medium: Minor feature broken, UI issues
+
+Low: Cosmetic issues, documentation errors
+
+Reproduction Frequency
+Always (100%)
+
+Often (50-99%)
+
+Sometimes (10-49%)
+
+Rarely (1-9%)
+
+Once (cannot reproduce again)
+EOF
+
+cat > .github/ISSUE_TEMPLATE/feature_request.md << 'EOF'
+
+name: Feature Request
+about: Suggest an idea for this project
+title: '[FEATURE]: '
+labels: ['enhancement', 'triage']
+assignees: ''
+
+Problem Statement
+Describe the problem you're trying to solve. Ex. I'm always frustrated when [...]
+
+Proposed Solution
+Describe the solution you'd like. Be as specific as possible.
+
+Alternative Solutions
+Describe any alternative solutions or features you've considered.
+
+Use Cases
+Who will use this feature and how will they use it?
+
+Acceptance Criteria
+Criteria 1
+
+Criteria 2
+
+Criteria 3
+
+Technical Considerations
+Any technical constraints, dependencies, or considerations?
+
+Business Impact
+How will this feature impact the business or users?
+
+Priority
+P0: Critical (must have for next release)
+
+P1: High (should have for next release)
+
+P2: Medium (nice to have)
+
+P3: Low (future consideration)
+
+Additional Context
+Add any other context or screenshots about the feature request here

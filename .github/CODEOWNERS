@@ -1,0 +1,23 @@
+# Default owners for everything in the repo
+* @vectrabank/security-team @vectrabank/core-team
+
+# Core application code
+/src/ @vectrabank/backend-team @vectrabank/ai-ml-team
+
+# Infrastructure as Code
+/infrastructure/ @vectrabank/devops-team
+
+# Documentation
+/docs/ @vectrabank/technical-writing-team
+
+# API specific
+/src/api/ @vectrabank/api-team @vectrabank/security-team
+
+# Security related
+/security/ @vectrabank/security-team
+
+# Configuration files
+/config/ @vectrabank/devops-team @vectrabank/backend-team
+
+# GitHub workflows
+/.github/ @vectrabank/devops-team @vectrabank/security-team

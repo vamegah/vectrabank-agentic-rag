@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vectrabank
+  labels:
+    name: vectrabank
+    environment: production
+    component: ai-agents
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vectrabank-monitoring
+  labels:
+    name: vectrabank-monitoring
+    component: monitoring

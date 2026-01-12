@@ -1,0 +1,36 @@
+{
+  "category": "General Banking",
+  "last_updated": "2024-01-15",
+  "faqs": [
+    {
+      "question": "What are your banking hours?",
+      "answer": "Our branch hours are Monday-Friday 9:00 AM to 5:00 PM, Saturday 9:00 AM to 1:00 PM. Our online banking is available 24/7.",
+      "tags": ["hours", "branch", "online"],
+      "confidence_score": 0.95
+    },
+    {
+      "question": "How do I open a new account?",
+      "answer": "You can open an account online through our website, via our mobile app, or by visiting any branch. You'll need a government-issued ID, Social Security Number, and an initial deposit.",
+      "tags": ["account", "opening", "requirements"],
+      "confidence_score": 0.92
+    },
+    {
+      "question": "What is your routing number?",
+      "answer": "Our routing number is 123456789. Please verify this is correct for your specific transaction type as it may vary.",
+      "tags": ["routing", "number", "transfers"],
+      "confidence_score": 0.98
+    },
+    {
+      "question": "How do I order checks?",
+      "answer": "You can order checks through online banking, by calling customer service, or visiting a branch. Standard delivery takes 7-10 business days.",
+      "tags": ["checks", "ordering", "delivery"],
+      "confidence_score": 0.90
+    },
+    {
+      "question": "Can I access my account online?",
+      "answer": "Yes, you can access your account through our website or mobile app. You'll need to enroll in online banking and set up your login credentials.",
+      "tags": ["online", "mobile", "access"],
+      "confidence_score": 0.96
+    }
+  ]
+}

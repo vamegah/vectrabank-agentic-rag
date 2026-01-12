@@ -1,0 +1,25 @@
+{{- if .Values.config.appConfig }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "vectrabank-agentic.fullname" . }}-app-config
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vectrabank-agentic.labels" . | nindent 4 }}
+    component: configuration
+data:
+  {{- include "vectrabank-agentic.envVars" .Values.config.appConfig | nindent 2 }}
+{{- end }}
+
+{{- if .Values.config.azureConfig }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "vectrabank-agentic.fullname" . }}-azure-config
+  namespace: {{ .Values.global.namespace }}
+  labels:
+    {{- include "vectrabank-agentic.labels" . | nindent 4 }}
+    component: azure-configuration
+data:
+  {{- include "vectrabank-agentic.envVars" .Values.config.azureConfig | nindent 2 }}
+{{- end }}

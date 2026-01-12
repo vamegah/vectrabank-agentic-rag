@@ -1,0 +1,95 @@
+# Coordinator Agent Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: coordinator-agent
+  namespace: vectrabank
+  labels:
+    app: vectrabank-agentic
+    component: coordinator-agent
+    tier: orchestration
+spec:
+  selector:
+    app: vectrabank-agentic
+    component: coordinator-agent
+  ports:
+  - name: http
+    port: 8080
+    targetPort: 8080
+    protocol: TCP
+  - name: metrics
+    port: 9090
+    targetPort: 9090
+    protocol: TCP
+  type: ClusterIP
+
+# Agent Pool Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-pool
+  namespace: vectrabank
+  labels:
+    app: vectrabank-agentic
+    component: agent-pool
+    tier: processing
+spec:
+  selector:
+    app: vectrabank-agentic
+    component: agent-pool
+  ports:
+  - name: http
+    port: 8081
+    targetPort: 8081
+    protocol: TCP
+  - name: metrics
+    port: 9090
+    targetPort: 9090
+    protocol: TCP
+  type: ClusterIP
+
+# RAG Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: rag-service
+  namespace: vectrabank
+  labels:
+    app: vectrabank-agentic
+    component: rag-service
+    tier: data-processing
+spec:
+  selector:
+    app: vectrabank-agentic
+    component: rag-service
+  ports:
+  - name: http
+    port: 8082
+    targetPort: 8082
+    protocol: TCP
+  - name: metrics
+    port: 9091
+    targetPort: 9091
+    protocol: TCP
+  type: ClusterIP
+
+# Agent Registry Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-registry
+  namespace: vectrabank
+  labels:
+    app: vectrabank-agentic
+    component: agent-registry
+    tier: management
+spec:
+  selector:
+    app: vectrabank-agentic
+    component: agent-registry
+  ports:
+  - name: http
+    port: 8000
+    targetPort: 8000
+    protocol: TCP
+  type: ClusterIP

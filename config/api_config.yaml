@@ -1,0 +1,117 @@
+api:
+  version: "1.0.0"
+  title: "VectraBank Agentic RAG API"
+  description: "Enterprise-grade multi-agent RAG system for banking applications"
+  
+server:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  reload: false
+  log_level: "info"
+  
+cors:
+  allowed_origins:
+    - "https://vectrabank.com"
+    - "https://app.vectrabank.com"
+    - "http://localhost:3000"
+    - "http://localhost:8000"
+  allow_credentials: true
+  allow_methods: ["*"]
+  allow_headers: ["*"]
+  
+authentication:
+  azure_ad:
+    tenant_id: "${AZURE_AD_TENANT_ID}"
+    client_id: "${AZURE_AD_CLIENT_ID}"
+    client_secret: "${AZURE_AD_CLIENT_SECRET}"
+    authority: "https://login.microsoftonline.com/${AZURE_AD_TENANT_ID}"
+    scopes:
+      - "api://${AZURE_AD_CLIENT_ID}/.default"
+  api_keys:
+    - client_id: "mobile_app"
+      client_name: "Mobile Application"
+      scopes: ["chat.access", "agents.query"]
+    - client_id: "internal_service"
+      client_name: "Internal Services"
+      scopes: ["chat.access", "agents.manage", "monitoring.view"]
+  
+rate_limiting:
+  default_limit: 100
+  default_window: 60  # seconds
+  path_limits:
+    "/v1/chat":
+      limit: 60
+      window: 60
+    "/v1/agents":
+      limit: 30
+      window: 60
+    "/v1/monitoring":
+      limit: 10
+      window: 60
+  adaptive_limits:
+    enabled: true
+    load_threshold_high: 0.8
+    load_threshold_low: 0.3
+    min_limit: 10
+    max_limit: 200
+  
+circuit_breaker:
+  failure_threshold: 5
+  recovery_timeout: 30
+  half_open_max_attempts: 3
+  
+load_balancing:
+  default_strategy: "round_robin"
+  strategies:
+    chat: "adaptive"
+    agents: "least_connections"
+    retrieval: "weighted_round_robin"
+  health_check_interval: 30
+  
+monitoring:
+  metrics:
+    retention_days: 30
+    aggregation_interval: "1m"
+  logging:
+    level: "INFO"
+    format: "json"
+    file_path: "/var/log/vectrabank/api.log"
+  tracing:
+    enabled: true
+    exporter: "azure_monitor"
+    sampling_rate: 0.1
+  
+security:
+  pii_detection:
+    enabled: true
+    mask_patterns:
+      - "\\b\\d{16}\\b"  # Credit card numbers
+      - "\\b\\d{3}-\\d{2}-\\d{4}\\b"  # SSN
+      - "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b"  # Email
+  encryption:
+    enabled: true
+    algorithm: "A256GCM"
+  
+cache:
+  redis:
+    host: "${REDIS_HOST}"
+    port: 6379
+    password: "${REDIS_PASSWORD}"
+    db: 0
+    ssl: true
+    max_connections: 50
+  
+agents:
+  pool_size:
+    coordinator: 2
+    customer_service: 5
+    account: 3
+    transaction: 3
+    fraud_detection: 2
+    compliance: 2
+    document_retrieval: 3
+  timeout_seconds: 30
+  max_retries: 3
+  
+environment: "${ENVIRONMENT}"

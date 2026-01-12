@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vectrabank-azure-config
+  namespace: vectrabank
+  labels:
+    app: vectrabank-agentic
+    component: azure-services
+data:
+  AZURE_AI_SEARCH_ENDPOINT: "https://vectrabank-search.search.windows.net"
+  AZURE_COSMOSDB_ENDPOINT: "https://vectrabank-cosmos.documents.azure.com:443/"
+  AZURE_SERVICE_BUS_NAMESPACE: "vectrabank-sb.servicebus.windows.net"
+  AZURE_OPENAI_ENDPOINT: "https://vectrabank-openai.openai.azure.com/"
+  
+  # Database Configuration
+  STATE_DATABASE_NAME: "agent_state_db"
+  CONVERSATION_DATABASE_NAME: "conversation_history"
+  VECTOR_COLLECTION_NAME: "document_vectors"
+  
+  # Agent Registry
+  AGENT_REGISTRY_URL: "http://agent-registry.vectrabank.svc.cluster.local:8000"

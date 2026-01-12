@@ -1,0 +1,104 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vectrabank-coordinator-agent
+  namespace: vectrabank
+  labels:
+    app: vectrabank-agentic
+    component: coordinator-agent
+    tier: orchestration
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 25%
+  selector:
+    matchLabels:
+      app: vectrabank-agentic
+      component: coordinator-agent
+  template:
+    metadata:
+      labels:
+        app: vectrabank-agentic
+        component: coordinator-agent
+        version: v1.0.0
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: "/metrics"
+        consul.hashicorp.com/connect-inject: "true"
+    spec:
+      serviceAccountName: vectrabank-agent-sa
+      containers:
+      - name: coordinator-agent
+        image: vectrabank.azurecr.io/vectrabank-coordinator-agent:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+        - containerPort: 9090
+          name: metrics
+          protocol: TCP
+        env:
+        - name: AGENT_ID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: AZURE_OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: vectrabank-azure-secrets
+              key: AZURE_OPENAI_API_KEY
+        envFrom:
+        - configMapRef:
+            name: vectrabank-app-config
+        - configMapRef:
+            name: vectrabank-azure-config
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+            ephemeral-storage: "1Gi"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+            ephemeral-storage: "2Gi"
+        volumeMounts:
+        - name: agent-storage
+          mountPath: /var/lib/agent
+        - name: config-volume
+          mountPath: /app/config
+        - name: tmp-volume
+          mountPath: /tmp
+        lifecycle:
+          preStop:
+            exec:
+              command: ["/bin/sh", "-c", "echo 'Graceful shutdown initiated' && sleep 30"]
+      volumes:
+      - name: agent-storage
+        persistentVolumeClaim:
+          claimName: agent-storage-pvc
+      - name: config-volume
+        configMap:
+          name: vectrabank-app-config
+      - name: tmp-volume
+        emptyDir:
+          sizeLimit: 500Mi
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+      terminationGracePeriodSeconds: 60
